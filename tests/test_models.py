@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from repo_evaluator.models import (
     DockerResult,
@@ -52,11 +53,11 @@ class TestHealthScore:
         assert score.breakdown == {"readme": 15, "tests": 20}
 
     def test_score_below_zero_raises(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             HealthScore(value=-1, breakdown={})
 
     def test_score_above_100_raises(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             HealthScore(value=101, breakdown={})
 
 
@@ -70,7 +71,7 @@ class TestRepoReport:
         assert report.python_files == 0
 
     def test_invalid_url_raises(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             RepoReport(repo_url="not-a-url")
 
     def test_full_report(self) -> None:

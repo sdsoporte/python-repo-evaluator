@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any
 
 from git import Repo
 
@@ -25,6 +25,7 @@ class RepoAnalyzer:
             key_files = self._detect_key_files(temp_dir)
             python_files = self._count_python_files(temp_dir)
             tests = self._detect_tests(temp_dir)
+            collected_tests = self._collect_tests(temp_dir)
             docker = DockerResult(present=key_files["Dockerfile"])
             if docker_validator and docker.present:
                 docker = docker_validator.validate(temp_dir)
@@ -35,6 +36,7 @@ class RepoAnalyzer:
                 key_files=key_files,
                 python_files=python_files,
                 tests=tests,
+                collected_tests=collected_tests,
                 docker=docker,
             )
         finally:
@@ -43,7 +45,7 @@ class RepoAnalyzer:
     def _clone(self, repo_url: str) -> Path:
         """Clone repository into a temporary directory and return its path."""
         temp_dir = Path(tempfile.mkdtemp(prefix="repo_evaluator_"))
-        Repo.clone_from(repo_url, temp_dir)
+        Repo.clone_from(repo_url, temp_dir, depth=1)
         return temp_dir
 
     def _detect_language(self, repo_path: Path) -> str | None:
@@ -76,8 +78,27 @@ class RepoAnalyzer:
             return TestResult(framework="pytest", count=count)
         return TestResult()
 
+    def _collect_tests(self, repo_path: Path) -> int:
+        """Attempt to collect tests with pytest --collect-only."""
+        try:
+            result = subprocess.run(
+                ["python", "-m", "pytest", "--collect-only", "-q"],
+                cwd=repo_path,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            if result.returncode != 0:
+                return 0
+            # pytest -q outputs one line per collected test/module; count non-empty lines
+            lines = [line for line in result.stdout.splitlines() if line.strip()]
+            # Filter out summary lines like "no tests ran"
+            return len([line for line in lines if "test" in line.lower() or ".py" in line])
+        except Exception:
+            return 0
+
     def _detect_key_files(self, repo_path: Path) -> dict[str, bool]:
-        """Check presence of README, Dockerfile, and docker-compose."""
+        """Check presence of key project files and directories."""
         return {
             "README": any(
                 (repo_path / name).is_file()
@@ -87,5 +108,13 @@ class RepoAnalyzer:
             "docker-compose": any(
                 (repo_path / name).is_file()
                 for name in ("docker-compose.yml", "docker-compose.yaml")
+            ),
+            "dependency_file": any(
+                (repo_path / name).is_file()
+                for name in ("requirements.txt", "pyproject.toml", "setup.py", "setup.cfg")
+            ),
+            "tests_directory": any(
+                (repo_path / name).is_dir()
+                for name in ("tests", "test")
             ),
         }

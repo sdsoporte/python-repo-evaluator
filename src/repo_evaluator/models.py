@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from enum import Enum
-from pathlib import Path
+from enum import StrEnum
 
 from pydantic import BaseModel, Field, HttpUrl
 
 
-class OutputFormat(str, Enum):
+class OutputFormat(StrEnum):
     """Supported output formats for evaluation reports."""
 
     json = "json"
@@ -46,5 +45,6 @@ class RepoReport(BaseModel):
     key_files: dict[str, bool] = {}
     python_files: int = 0
     tests: TestResult = TestResult()
+    collected_tests: int = 0
     docker: DockerResult = DockerResult(present=False)
     health_score: HealthScore = HealthScore(value=0, breakdown={})

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 from repo_evaluator.models import RepoReport
 
 
@@ -48,6 +46,7 @@ def to_markdown(report: RepoReport) -> str:
     if report.tests.framework:
         lines.append(f"Framework: {report.tests.framework}")
         lines.append(f"Count: {report.tests.count}")
+        lines.append(f"Collected: {report.collected_tests}")
     else:
         lines.append("No tests detected.")
     lines.extend([
