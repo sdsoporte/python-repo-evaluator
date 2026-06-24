@@ -4,54 +4,70 @@ from repo_evaluator.models import HealthScore, RepoReport
 
 
 class HealthScorer:
-    """Scores a repository based on a health rubric."""
+    """Scores a repository based on the documented 8-component health rubric."""
 
-    # Rubric weights
+    # Rubric weights — must sum to 100
     WEIGHTS = {
         "readme": 15,
-        "docker": 25,
-        "tests": 25,
-        "structure": 20,
-        "python_files": 15,
+        "dockerfile": 15,
+        "docker_compose": 10,
+        "dependency_file": 10,
+        "tests_directory": 10,
+        "python_files": 10,
+        "collected_tests": 15,
+        "docker_build": 15,
     }
 
     def score(self, report: RepoReport) -> HealthScore:
         """Calculate health score from a RepoReport."""
         breakdown: dict[str, int] = {}
 
-        # README: 15 if present
-        breakdown["readme"] = self.WEIGHTS["readme"] if report.key_files.get("README") else 0
+        # README present: 15
+        breakdown["readme"] = (
+            self.WEIGHTS["readme"] if report.key_files.get("README") else 0
+        )
 
-        # Docker: 25 if buildable, 10 if present but not buildable, 0 if absent
+        # Dockerfile present: 15
+        breakdown["dockerfile"] = (
+            self.WEIGHTS["dockerfile"] if report.key_files.get("Dockerfile") else 0
+        )
+
+        # docker-compose present: 10
+        breakdown["docker_compose"] = (
+            self.WEIGHTS["docker_compose"]
+            if report.key_files.get("docker-compose")
+            else 0
+        )
+
+        # Dependency file present: 10
+        breakdown["dependency_file"] = (
+            self.WEIGHTS["dependency_file"]
+            if report.key_files.get("dependency_file")
+            else 0
+        )
+
+        # Tests directory present: 10
+        breakdown["tests_directory"] = (
+            self.WEIGHTS["tests_directory"]
+            if report.key_files.get("tests_directory")
+            else 0
+        )
+
+        # Python files > 0: 10
+        breakdown["python_files"] = (
+            self.WEIGHTS["python_files"] if report.python_files > 0 else 0
+        )
+
+        # Tests collected > 0: 15
+        breakdown["collected_tests"] = (
+            self.WEIGHTS["collected_tests"] if report.collected_tests > 0 else 0
+        )
+
+        # Docker build success: 15
         if report.docker.buildable:
-            breakdown["docker"] = self.WEIGHTS["docker"]
-        elif report.docker.present:
-            breakdown["docker"] = 10
+            breakdown["docker_build"] = self.WEIGHTS["docker_build"]
         else:
-            breakdown["docker"] = 0
-
-        # Tests: 25 if framework and count > 0, else 0
-        if report.tests.framework and (report.tests.count or 0) > 0:
-            breakdown["tests"] = self.WEIGHTS["tests"]
-        else:
-            breakdown["tests"] = 0
-
-        # Structure: 20 if at least 2 top-level dirs, 10 if 1, else 0
-        structure_count = len(report.structure_summary)
-        if structure_count >= 2:
-            breakdown["structure"] = self.WEIGHTS["structure"]
-        elif structure_count == 1:
-            breakdown["structure"] = 10
-        else:
-            breakdown["structure"] = 0
-
-        # Python files: 15 if >= 3 files, 10 if 1-2, else 0
-        if report.python_files >= 3:
-            breakdown["python_files"] = self.WEIGHTS["python_files"]
-        elif report.python_files >= 1:
-            breakdown["python_files"] = 10
-        else:
-            breakdown["python_files"] = 0
+            breakdown["docker_build"] = 0
 
         total = sum(breakdown.values())
         return HealthScore(value=total, breakdown=breakdown)
