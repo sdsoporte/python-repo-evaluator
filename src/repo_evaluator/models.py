@@ -46,5 +46,6 @@ class RepoReport(BaseModel):
     key_files: dict[str, bool] = {}
     python_files: int = 0
     tests: TestResult = TestResult()
+    collected_tests: int = 0
     docker: DockerResult = DockerResult(present=False)
     health_score: HealthScore = HealthScore(value=0, breakdown={})

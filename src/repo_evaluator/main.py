@@ -28,6 +28,11 @@ def create_app() -> FastAPI:
     async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         return JSONResponse(status_code=500, content={"detail": str(exc)})
 
+    @application.get("/health")
+    async def health() -> dict[str, str]:
+        """Root health check endpoint."""
+        return {"status": "ok"}
+
     application.include_router(router, prefix="/api/v1")
     return application
 

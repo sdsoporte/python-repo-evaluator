@@ -7,11 +7,18 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from repo_evaluator.analyzer import RepoAnalyzer
 from repo_evaluator.models import RepoReport
 
 
 class TestRepoAnalyzer:
     """Tests for RepoAnalyzer using mocked git and filesystem."""
+
+    @pytest.fixture(autouse=True)
+    def patch_collect_tests(self):
+        """Avoid running real pytest collection in analyzer tests."""
+        with patch.object(RepoAnalyzer, "_collect_tests", return_value=1):
+            yield
 
     @pytest.fixture
     def sample_repo_path(self) -> Path:
@@ -19,7 +26,7 @@ class TestRepoAnalyzer:
 
     def _mock_clone_with_fixture(self, mock_repo_class: MagicMock, sample_repo_path: Path) -> None:
         """Side effect: copy fixture into the temp directory that RepoAnalyzer creates."""
-        def clone_side_effect(url: str, to_path: str) -> MagicMock:
+        def clone_side_effect(url: str, to_path: str, **kwargs) -> MagicMock:
             shutil.copytree(sample_repo_path, to_path, dirs_exist_ok=True)
             return MagicMock()
         mock_repo_class.clone_from.side_effect = clone_side_effect
@@ -119,7 +126,7 @@ class TestRepoAnalyzer:
         """Language is None when no .py files exist."""
         from repo_evaluator.analyzer import RepoAnalyzer
 
-        def clone_no_python(url: str, to_path: str) -> MagicMock:
+        def clone_no_python(url: str, to_path: str, **kwargs) -> MagicMock:
             Path(to_path).mkdir(parents=True, exist_ok=True)
             (Path(to_path) / "README.md").write_text("# JS Repo")
             return MagicMock()
@@ -135,7 +142,7 @@ class TestRepoAnalyzer:
         """TestResult is empty when no test files exist."""
         from repo_evaluator.analyzer import RepoAnalyzer
 
-        def clone_no_tests(url: str, to_path: str) -> MagicMock:
+        def clone_no_tests(url: str, to_path: str, **kwargs) -> MagicMock:
             Path(to_path).mkdir(parents=True, exist_ok=True)
             (Path(to_path) / "app.py").write_text("print(1)")
             return MagicMock()

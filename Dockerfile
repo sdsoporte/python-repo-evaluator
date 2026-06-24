@@ -5,6 +5,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml ./
+COPY README.md ./
 COPY src/ ./src/
 
 RUN pip install --no-cache-dir -e "."
@@ -19,6 +20,7 @@ COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 COPY src/ ./src/
 COPY pyproject.toml ./
+COPY README.md ./
 
 RUN pip install --no-cache-dir -e "."
 

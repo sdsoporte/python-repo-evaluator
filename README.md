@@ -5,7 +5,7 @@ Evaluate Python repositories for health, structure, and Docker readiness.
 ## Features
 
 - **Repository Analysis**: Clone and inspect any public GitHub repository.
-- **Health Scoring**: Automated scoring based on README, Dockerfile, tests, structure, and Python files.
+- **Health Scoring**: Automated scoring based on README, Dockerfile, docker-compose, dependency files, tests, Python files, collected tests, and Docker build success.
 - **Docker Validation**: Detects `Dockerfile` presence and attempts a build to verify it works.
 - **CLI Tool**: Run evaluations from the terminal with JSON or Markdown output.
 - **REST API**: FastAPI-based HTTP API for programmatic access.
@@ -46,7 +46,7 @@ Then POST to `http://localhost:8000/api/v1/evaluate` with:
 }
 ```
 
-Health check: `GET http://localhost:8000/api/v1/health`
+Health check: `GET http://localhost:8000/health` (also available at `/api/v1/health`)
 
 ### Docker
 
@@ -64,10 +64,13 @@ docker run -p 8000:8000 repo-evaluator
 | Category | Weight | Criteria |
 |----------|--------|----------|
 | README | 15 | `README.md` (or `.rst`, `.txt`) present |
-| Docker | 25 | `Dockerfile` present and buildable |
-| Tests | 25 | Test framework detected and test files > 0 |
-| Structure | 20 | At least 2 top-level directories |
-| Python Files | 15 | >= 3 Python files in the repo |
+| Dockerfile | 15 | `Dockerfile` present |
+| docker-compose | 10 | `docker-compose.yml` (or `.yaml`) present |
+| Dependency file | 10 | `requirements.txt`, `pyproject.toml`, `setup.py`, or `setup.cfg` present |
+| Tests directory | 10 | `tests/` or `test/` directory present |
+| Python files | 10 | At least one `.py` file in the repo |
+| Collected tests | 15 | `pytest --collect-only` finds > 0 tests |
+| Docker build | 15 | `docker build` succeeds for the repo |
 
 **Max score: 100**
 
