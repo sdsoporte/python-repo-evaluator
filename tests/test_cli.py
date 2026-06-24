@@ -4,12 +4,10 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-import pytest
 from typer.testing import CliRunner
 
 from repo_evaluator.cli import app
 from repo_evaluator.models import DockerResult, HealthScore, RepoReport, TestResult
-
 
 runner = CliRunner()
 

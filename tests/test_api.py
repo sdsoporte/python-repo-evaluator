@@ -9,7 +9,6 @@ from fastapi.testclient import TestClient
 
 from repo_evaluator.main import app
 
-
 client = TestClient(app)
 
 

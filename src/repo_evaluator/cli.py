@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import sys
-
 import typer
 
 from repo_evaluator.analyzer import RepoAnalyzer
 from repo_evaluator.docker_validator import DockerValidator
 from repo_evaluator.formatters import to_json, to_markdown
-from repo_evaluator.models import OutputFormat
 from repo_evaluator.scorer import HealthScorer
 
 app = typer.Typer(help="Evaluate Python repositories for health, structure, and Docker readiness.")
@@ -45,7 +42,7 @@ def evaluate(
             typer.echo(to_markdown(report))
     except Exception as exc:
         typer.echo(f"Error: {exc}", err=True)
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from exc
 
 
 if __name__ == "__main__":

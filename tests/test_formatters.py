@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 from repo_evaluator.formatters import to_json, to_markdown
 from repo_evaluator.models import DockerResult, HealthScore, RepoReport, TestResult
 

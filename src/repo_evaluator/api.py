@@ -10,7 +10,6 @@ from repo_evaluator.docker_validator import DockerValidator
 from repo_evaluator.models import RepoReport
 from repo_evaluator.scorer import HealthScorer
 
-
 router = APIRouter()
 
 

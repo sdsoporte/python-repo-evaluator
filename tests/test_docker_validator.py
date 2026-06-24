@@ -4,8 +4,6 @@ from pathlib import Path
 from subprocess import CalledProcessError, TimeoutExpired
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from repo_evaluator.models import DockerResult
 
 
