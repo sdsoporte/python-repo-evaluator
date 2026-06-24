@@ -24,6 +24,7 @@ class DockerResult(BaseModel):
 class TestResult(BaseModel):
     """Result of test detection for a repository."""
 
+    __test__ = False  # Tell pytest not to collect this as a test class.
     framework: str | None = None
     count: int | None = None
     error: str | None = None

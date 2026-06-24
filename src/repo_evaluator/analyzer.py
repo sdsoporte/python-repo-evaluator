@@ -7,13 +7,16 @@ from typing import Any
 
 from git import Repo
 
-from repo_evaluator.models import RepoReport, TestResult
+from repo_evaluator.docker_validator import DockerValidator
+from repo_evaluator.models import DockerResult, RepoReport, TestResult
 
 
 class RepoAnalyzer:
     """Analyzes a remote Git repository and produces a RepoReport."""
 
-    def analyze(self, repo_url: str) -> RepoReport:
+    def analyze(
+        self, repo_url: str, docker_validator: DockerValidator | None = None
+    ) -> RepoReport:
         """Clone, inspect, and report on a repository."""
         temp_dir = self._clone(repo_url)
         try:
@@ -22,6 +25,9 @@ class RepoAnalyzer:
             key_files = self._detect_key_files(temp_dir)
             python_files = self._count_python_files(temp_dir)
             tests = self._detect_tests(temp_dir)
+            docker = DockerResult(present=key_files["Dockerfile"])
+            if docker_validator and docker.present:
+                docker = docker_validator.validate(temp_dir)
             return RepoReport(
                 repo_url=repo_url,
                 language=language,
@@ -29,6 +35,7 @@ class RepoAnalyzer:
                 key_files=key_files,
                 python_files=python_files,
                 tests=tests,
+                docker=docker,
             )
         finally:
             shutil.rmtree(temp_dir, ignore_errors=True)
