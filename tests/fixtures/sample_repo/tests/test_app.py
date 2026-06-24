@@ -1,4 +1,4 @@
-from sample_repo.src.app import greet
+from src.app import greet
 
 
 def test_greet() -> None:
